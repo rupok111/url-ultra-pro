@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Url Ultra - Smart Link Shortener & OG Card Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="bg-blue-600 text-white font-bold w-8 h-8 rounded-lg flex items-center justify-center">U</span>
+        <span class="font-bold text-lg tracking-tight">Url Ultra</span>
+      </div>
+      <a href="#historySection" class="text-sm text-slate-400 hover:text-white transition">My Links</a>
+    </div>
+  </nav>
+
+  <main class="max-w-xl mx-auto px-4 py-8">
+    <div class="text-center mb-8">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">Create Viral Social Cards & Links</h1>
+      <p class="text-sm text-slate-400">Direct photo upload, Play Button toggle & instant link shortener</p>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Destination Target URL *</label>
+        <input type="url" id="targetUrl" placeholder="https://example.com/your-offer" required
+          class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-blue-500 text-sm text-white">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Upload Photo from Phone *</label>
+          <input type="file" id="imageInput" accept="image/*"
+            class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl">
+          <span class="text-sm font-medium text-slate-300">Play Button</span>
+          <input type="checkbox" id="playToggle" checked class="w-5 h-5 accent-blue-600 cursor-pointer">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1.5">Live Card Preview (Toggle Play Button above)</label>
+        <div class="relative w-full h-52 bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+          <canvas id="previewCanvas" class="max-w-full max-h-full object-contain"></canvas>
+          <span id="placeholderText" class="text-slate-600 text-xs">Select an image to preview card</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Card Title (Optional)</label>
+        <input type="text" id="cardTitle" placeholder="Watch Full Video HD..."
+          class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-blue-500 text-sm text-white">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Media Ending</label>
+          <select id="mediaEnding" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+            <option value="">None (Recommended for X)</option>
+            <option value=".mp4">.mp4 (Video)</option>
+            <option value=".stream">.stream (Live)</option>
+            <option value=".video">.video (HD)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Custom Alias (Optional)</label>
+          <input type="text" id="customAlias" placeholder="e.g. viral-clip"
+            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-blue-500 text-sm text-white">
+        </div>
+      </div>
+
+      <button onclick="generateLink()" id="genBtn"
+        class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] rounded-xl font-bold text-sm tracking-wide transition shadow-lg shadow-blue-600/20">
+        Generate Link
+      </button>
+
+      <div id="resultBox" class="hidden p-4 bg-emerald-950/40 border border-emerald-500/40 rounded-xl">
+        <p class="text-xs font-semibold text-emerald-400 mb-2">Your Link is Ready!</p>
+        <div class="flex gap-2">
+          <input type="text" id="finalLink" readonly class="w-full bg-slate-950 border border-slate-800 px-3 py-2 rounded-lg text-xs text-slate-200">
+          <button onclick="copyLink()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg text-xs font-bold text-white transition">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="historySection" class="mt-10">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-200">Recent Generated Links</h3>
+        <button onclick="loadHistory()" class="text-xs text-blue-400 hover:underline">Refresh</button>
+      </div>
+      <div id="linksList" class="space-y-3">
+        <p class="text-xs text-slate-500">No links generated yet.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const IMGBB_API_KEY = '664eb96d2279c80501acb19464d0720b';
+
+    const imageInput = document.getElementById('imageInput');
+    const playToggle = document.getElementById('playToggle');
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const placeholderText = document.getElementById('placeholderText');
+    let uploadedImage = null;
+
+    function renderCanvas() {
+      if (!uploadedImage) return;
+      placeholderText.classList.add('hidden');
+      canvas.width = uploadedImage.width;
+      canvas.height = uploadedImage.height;
+      ctx.drawImage(uploadedImage, 0, 0);
+
+      if (playToggle.checked) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = Math.min(canvas.width, canvas.height) * 0.14;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fill();
+        ctx.lineWidth = r * 0.1;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.3, cy - r * 0.45);
+        ctx.lineTo(cx - r * 0.3, cy + r * 0.45);
+        ctx.lineTo(cx + r * 0.5, cy);
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+    }
+
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedImage = img;
+          renderCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    playToggle.addEventListener('change', renderCanvas);
+
+    async function generateLink() {
+      const targetUrl = document.getElementById('targetUrl').value.trim();
+      const title = document.getElementById('cardTitle').value.trim();
+      const ending = document.getElementById('mediaEnding').value;
+      const alias = document.getElementById('customAlias').value.trim();
+
+      if (!targetUrl || !uploadedImage) {
+        alert('Please provide Destination URL and upload a photo!');
+        return;
+      }
+
+      const btn = document.getElementById('genBtn');
+      btn.innerText = 'Uploading & Creating...';
+      btn.disabled = true;
+
+      try {
+        const base64Data = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+        const formData = new FormData();
+        formData.append('image', base64Data);
+
+        const imgRes = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+          method: 'POST',
+          body: formData
+        });
+        const imgJson = await imgRes.json();
+        if (!imgJson.success) throw new Error('Image upload failed');
+        const hostedImageUrl = imgJson.data.url;
+
+        const apiRes = await fetch('/api/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetUrl,
+            imageUrl: hostedImageUrl,
+            title,
+            alias,
+            ending
+          })
+        });
+
+        const apiJson = await apiRes.json();
+        if (!apiRes.ok) throw new Error(apiJson.error || 'Failed to create link');
+
+        const shortUrl = `${window.location.origin}/${apiJson.slug}`;
+        document.getElementById('finalLink').value = shortUrl;
+        document.getElementById('resultBox').classList.remove('hidden');
+
+        saveToHistory({ shortUrl, targetUrl, title: title || 'Watch Video', imageUrl: hostedImageUrl });
+        loadHistory();
+
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.innerText = 'Generate Link';
+        btn.disabled = false;
+      }
+    }
+
+    function copyLink(textToCopy) {
+      const val = textToCopy || document.getElementById('finalLink').value;
+      navigator.clipboard.writeText(val);
+      alert('Copied: ' + val);
+    }
+
+    function saveToHistory(item) {
+      const history = JSON.parse(localStorage.getItem('urlUltraHistory') || '[]');
+      history.unshift(item);
+      localStorage.setItem('urlUltraHistory', JSON.stringify(history.slice(0, 15)));
+    }
+
+    function loadHistory() {
+      const list = document.getElementById('linksList');
+      const history = JSON.parse(localStorage.getItem('urlUltraHistory') || '[]');
+      if (history.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-500">No links generated yet.</p>';
+        return;
+      }
+
+      list.innerHTML = history.map(item => `
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 overflow-hidden">
+            <img src="${item.imageUrl}" class="w-12 h-12 rounded-lg object-cover bg-slate-950 shrink-0">
+            <div class="truncate">
+              <p class="text-xs font-bold text-blue-400 truncate">${item.shortUrl}</p>
+              <p class="text-[11px] text-slate-400 truncate">${item.targetUrl}</p>
+            </div>
+          </div>
+          <button onclick="copyLink('${item.shortUrl}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-medium shrink-0">Copy</button>
+        </div>
+      `).join('');
+    }
+
+    loadHistory();
+  </script>
+</body>
+</html>
