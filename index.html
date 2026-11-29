@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Url Ultra Global</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+  <nav class="bg-white border-b px-4 py-3 flex justify-between items-center sticky top-0 z-20">
+    <div class="flex items-center gap-2">
+      <span class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg text-sm">U</span>
+      <span class="font-extrabold text-slate-900">Url Ultra Global</span>
+    </div>
+    <div class="flex gap-2 items-center">
+      <span id="uLabel" class="text-xs font-bold text-slate-600">Private Device</span>
+      <button type="button" onclick="setUser()" class="text-xs bg-slate-900 text-white px-3 py-1.5 rounded-lg font-bold">Sign Up</button>
+    </div>
+  </nav>
+  <main class="max-w-4xl mx-auto p-4 space-y-5">
+    <div class="bg-gradient-to-r from-slate-900 to-blue-900 text-white p-4 rounded-2xl flex justify-between items-center gap-3">
+      <div>
+        <span class="text-[10px] bg-blue-500/30 px-2 py-0.5 rounded font-bold uppercase">Sponsored</span>
+        <p class="text-sm font-bold mt-1">Watch Exclusive HD Viral Videos</p>
+      </div>
+      <a href="https://asiafilm.org" target="_blank" class="bg-blue-500 px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">Watch Now →</a>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-white p-4 rounded-2xl border">
+        <p class="text-xs text-slate-500 font-bold">My Total Clicks</p>
+        <p id="sClicks" class="text-2xl font-extrabold mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border">
+        <p class="text-xs text-slate-500 font-bold">My Private Links</p>
+        <p id="sLinks" class="text-2xl font-extrabold mt-1">0</p>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border space-y-4">
+      <h2 class="font-extrabold text-base">Create Social Video Card</h2>
+      <input type="url" id="tUrl" placeholder="Destination Target URL *" class="w-full p-3 bg-slate-50 border rounded-xl text-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="file" id="imgIn" accept="image/*" class="text-xs file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white">
+        <select id="pStyle" onchange="draw()" class="p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
+          <option value="small">Realistic Small Play Button</option>
+          <option value="yt">YouTube Red Pill</option>
+          <option value="none">No Play Button</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <select id="dPre" onchange="setDur()" class="p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
+          <option value="rand">Random Minutes</option>
+          <option value="04:20">04:20</option>
+          <option value="12:48">12:48</option>
+          <option value="28:15">28:15</option>
+          <option value="none">No Time</option>
+        </select>
+        <div class="flex gap-1">
+          <input type="text" id="cDur" value="12:48" oninput="draw()" class="w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
+          <button type="button" onclick="randDur()" class="px-3 bg-slate-200 rounded-xl text-xs font-bold">🎲</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <select id="ext" class="p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
+          <option value="">No Extension (Best for X)</option>
+          <option value=".mp4">.mp4</option>
+          <option value=".stream">.stream</option>
+        </select>
+        <input type="text" id="alias" placeholder="Custom Alias (Optional)" class="p-2.5 bg-slate-50 border rounded-xl text-xs">
+      </div>
+      <input type="text" id="cTitle" placeholder="Headline (Leave empty for only time)" class="w-full p-3 bg-slate-50 border rounded-xl text-xs">
+      <div class="rounded-xl overflow-hidden border bg-slate-900 aspect-video flex items-center justify-center">
+        <canvas id="cvs" class="w-full h-full object-cover hidden"></canvas>
+        <span id="ph" class="text-xs text-slate-400">Upload photo to preview</span>
+      </div>
+      <button type="button" id="gBtn" onclick="makeLink()" class="w-full py-3 bg-blue-600 text-white rounded-xl font-bold text-sm">Generate Viral Card Link</button>
+      <div id="resBox" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex gap-2">
+        <input id="fLink" readonly class="w-full bg-white px-3 py-2 rounded-lg text-xs font-mono border">
+        <button type="button" onclick="cp()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">Copy</button>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border space-y-3">
+      <h3 class="font-extrabold text-sm">My Private Links</h3>
+      <div id="list" class="divide-y text-xs text-slate-500">Loading...</div>
+    </div>
+  </main>
+  <script>
+    const KEY = '664eb96d2279c80501acb19464d0720b';
+    let imgObj = null;
+
+    function owner() {
+      let u = localStorage.getItem('u_name');
+      if (u) return 'user_' + u;
+      let d = localStorage.getItem('d_id');
+      if (!d) {
+        d = 'dev_' + Math.random().toString(36).slice(2);
+        localStorage.setItem('d_id', d);
+      }
+      return d;
+    }
+
+    function setUser() {
+      let n = prompt('Enter username to sync (or leave blank for Private Device):');
+      if (n) localStorage.setItem('u_name', n.trim());
+      else localStorage.removeItem('u_name');
+      document.getElementById('uLabel').innerText = localStorage.getItem('u_name') || 'Private Device';
+      load();
+    }
+    document.getElementById('uLabel').innerText = localStorage.getItem('u_name') || 'Private Device';
+
+    function randDur() {
+      let m = String(Math.floor(Math.random() * 40) + 1).padStart(2, '0');
+      let s = String(Math.floor(Math.random() * 60)).padStart(2, '0');
+      document.getElementById('cDur').value = m + ':' + s;
+      draw();
+    }
+
+    function setDur() {
+      let v = document.getElementById('dPre').value;
+      if (v === 'rand') randDur();
+      else if (v === 'none') { document.getElementById('cDur').value = ''; draw(); }
+      else { document.getElementById('cDur').value = v; draw(); }
+    }
+
+    const cvs = document.getElementById('cvs'), ctx = cvs.getContext('2d');
+    function draw() {
+      if (!imgObj) return;
+      document.getElementById('ph').classList.add('hidden');
+      cvs.classList.remove('hidden');
+      cvs.width = imgObj.width;
+      cvs.height = imgObj.height;
+      ctx.drawImage(imgObj, 0, 0);
+
+      let min = Math.min(cvs.width, cvs.height), dur = document.getElementById('cDur').value.trim();
+      if (dur && document.getElementById('dPre').value !== 'none') {
+        let fs = Math.max(14, Math.round(min * 0.045));
+        ctx.font = 'bold ' + fs + 'px sans-serif';
+        let w = ctx.measureText(dur).width + fs, h = fs * 1.6, x = min * 0.04, y = cvs.height - h - x;
+        ctx.fillStyle = 'rgba(0,0,0,0.82)';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(dur, x + fs * 0.5, y + h * 0.72);
+      }
+
+      let st = document.getElementById('pStyle').value, cx = cvs.width / 2, cy = cvs.height / 2;
+      if (st === 'small') {
+        let r = min * 0.085;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+        ctx.fillStyle = 'rgba(29,155,240,0.92)'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.28, cy - r * 0.42);
+        ctx.lineTo(cx - r * 0.28, cy + r * 0.42);
+        ctx.lineTo(cx + r * 0.48, cy);
+        ctx.fillStyle = '#fff'; ctx.fill();
+      } else if (st === 'yt') {
+        let w = min * 0.22, h = min * 0.15;
+        ctx.fillStyle = 'rgba(230,0,0,0.92)';
+        ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+        let t = h * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(cx - t * 0.6, cy - t);
+        ctx.lineTo(cx - t * 0.6, cy + t);
+        ctx.lineTo(cx + t, cy);
+        ctx.fillStyle = '#fff'; ctx.fill();
+      }
+    }
+
+    document.getElementById('imgIn').onchange = e => {
+      let f = e.target.files[0];
+      if (!f) return;
+      let r = new FileReader();
+      r.onload = ev => {
+        let i = new Image();
+        i.onload = () => {
+          let c = document.createElement('canvas'), s = i.width > 1000 ? 1000 / i.width : 1;
+          c.width = i.width * s; c.height = i.height * s;
+          c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+          let ni = new Image();
+          ni.onload = () => { imgObj = ni; draw(); };
+          ni.src = c.toDataURL('image/jpeg', 0.82);
+        };
+        i.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    async function makeLink() {
+      let tUrl = document.getElementById('tUrl').value.trim();
+      if (!tUrl || !imgObj) return alert('Enter URL & Photo!');
+      let b = document.getElementById('gBtn');
+      b.innerText = 'Creating...'; b.disabled = true;
+      try {
+        let p = new URLSearchParams();
+        p.append('image', cvs.toDataURL('image/jpeg', 0.82).split(',')[1]);
+        let ir = await fetch('https://imgbb.com' + KEY, { method: 'POST', body: p }), ij = await ir.json();
+        if (!ij.success) throw new Error('Upload failed');
+        let title = document.getElementById('cTitle').value.trim() || document.getElementById('cDur').value.trim();
+        let ar = await fetch('/api/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetUrl: tUrl, imageUrl: ij.data.url, title, alias: document.getElementById('alias').value.trim(), ending: document.getElementById('ext').value, owner: owner() })
+        }), aj = await ar.json();
+        if (!ar.ok) throw new Error(aj.error);
+        document.getElementById('fLink').value = location.origin + '/' + aj.slug;
+        document.getElementById('resBox').classList.remove('hidden');
+        if (document.getElementById('dPre').value === 'rand') randDur();
+        load();
+      } catch (e) { alert(e.message); }
+      b.innerText = 'Generate Viral Card Link'; b.disabled = false;
+    }
+
+    function cp(t) {
+      let v = t || document.getElementById('fLink').value;
+      navigator.clipboard.writeText(v);
+      alert('Copied: ' + v);
+    }
+
+    async function load() {
+      try {
+        let r = await fetch('/api/stats?owner=' + encodeURIComponent(owner())), d = await r.json();
+        document.getElementById('sClicks').innerText = d.totalClicks || 0;
+        document.getElementById('sLinks').innerText = d.activeLinks || 0;
+        let l = d.links || [];
+        document.getElementById('list').innerHTML = l.length ? l.map(x => `<div class="py-3 flex justify-between items-center gap-2"><div class="flex items-center gap-2 truncate"><img src="${x.imageUrl}" class="w-10 h-10 rounded object-cover"><div class="truncate"><a href="/${x.slug}" target="_blank" class="font-bold text-blue-600 block truncate">${location.host}/${x.slug}</a><span class="text-[11px]">${x.clicks || 0} clicks</span></div></div><button onclick="cp('${location.origin}/${x.slug}')" class="px-3 py-1 bg-slate-100 rounded font-bold">Copy</button></div>`).join('') : '<p class="py-4 text-center">No private links yet.</p>';
+      } catch (e) {}
+    }
+
+    randDur();
+    load();
+  </script>
+</body>
+</html>
